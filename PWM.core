@@ -14,9 +14,10 @@ CAPI=2:
 # Revisions  :
 # Date        Version  Author   Description
 # 2026-10-22  1.0.0    mrosiere First Release
+# 2026-12-10  1.0.1    mrosiere One target per scenario in every configuration
 #-----------------------------------------------------------------------------
 
-name        : asylum:component:PWM:1.0.0
+name        : asylum:component:PWM:1.0.1
 description : PWM Module
 
 #=========================================
@@ -168,7 +169,7 @@ targets:
   lint_ghdl_synth_fixed_prescaler :
   #---------------------------------------
     << : *lint_ghdl_synth
-    description     : Synthesis check of sbi_PWM_wrapper, fixed prescaler (generics of sim_pwm_fixed_prescaler)
+    description     : Synthesis check of sbi_PWM_wrapper, fixed prescaler (generics of the sim_pwm_fixed_prescaler_* targets)
     parameters      :
       - USER_DEFINE_PRESCALER=false
       - PRESCALER_RATIO=00000010
@@ -177,7 +178,7 @@ targets:
   lint_ghdl_synth_static_prescaler :
   #---------------------------------------
     << : *lint_ghdl_synth
-    description     : Synthesis check of sbi_PWM_wrapper, static prescaler (generics of sim_pwm_static_prescaler)
+    description     : Synthesis check of sbi_PWM_wrapper, static prescaler (generics of the sim_pwm_static_prescaler_* targets)
     parameters      :
       - STATIC_PRESCALER_RATIO=20
 
@@ -202,7 +203,7 @@ targets:
   syn_fixed_prescaler :
   #---------------------------------------
     << : *syn
-    description     : Synthesis (Artix-7, sky130) of sbi_PWM_wrapper, fixed prescaler (generics of sim_pwm_fixed_prescaler)
+    description     : Synthesis (Artix-7, sky130) of sbi_PWM_wrapper, fixed prescaler (generics of the sim_pwm_fixed_prescaler_* targets)
     parameters      :
       - USER_DEFINE_PRESCALER=false
       - PRESCALER_RATIO=00000010
@@ -211,7 +212,7 @@ targets:
   syn_static_prescaler :
   #---------------------------------------
     << : *syn
-    description     : Synthesis (Artix-7, sky130) of sbi_PWM_wrapper, static prescaler (generics of sim_pwm_static_prescaler)
+    description     : Synthesis (Artix-7, sky130) of sbi_PWM_wrapper, static prescaler (generics of the sim_pwm_static_prescaler_* targets)
     parameters      :
       - STATIC_PRESCALER_RATIO=20
 
@@ -221,10 +222,11 @@ targets:
   # scenarios chosen at run time (TESTS_LIST, empty : build and
   # elaboration only). Reference configuration : default generics of
   # sbi_PWM : sim_pwm (build only) and one sim_pwm_<test> target per
-  # scenario ; sim_pwm_fixed_prescaler and sim_pwm_static_prescaler run
-  # the list of their scenarios. Each target repeats the generics of its
-  # configuration : FuseSoC replaces the parameters list of an inherited
-  # target.
+  # scenario. The other configurations also have one target per
+  # scenario : sim_pwm_fixed_prescaler_<test> (every scenario but
+  # update_prescaler) and sim_pwm_static_prescaler_<test>. Each target
+  # repeats the generics of its configuration : FuseSoC replaces the
+  # parameters list of an inherited target.
   #---------------------------------------
   #---------------------------------------
   sim_pwm: &sim_pwm
@@ -406,23 +408,298 @@ targets:
       - PRESCALER_RATIO=11000010
 
   #---------------------------------------
-  sim_pwm_fixed_prescaler:
+  sim_pwm_fixed_prescaler_reset_values:
   #---------------------------------------
     << : *sim_pwm
-    description     : Simulation of sbi_PWM (UVVM) - fixed prescaler 2 (no prescaler register), every scenario but update_prescaler
+    description     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - reset values of the registers and of pwm_o
     parameters      :
-      - TESTS_LIST=reset_values,registers,disabled,no_prescaler,prescaler,duty,period_0,update_duty,update_period,disable_enable,frequency,servo,async_reset
+      - TESTS_LIST=reset_values
       - STATIC_PRESCALER_RATIO=1
       - USER_DEFINE_PRESCALER=false
       - PRESCALER_RATIO=00000010
 
   #---------------------------------------
-  sim_pwm_static_prescaler:
+  sim_pwm_fixed_prescaler_registers:
   #---------------------------------------
     << : *sim_pwm
-    description     : Simulation of sbi_PWM (UVVM) - static prescaler 20 (servo 50 Hz), every scenario
+    description     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - read and write of the registers
     parameters      :
-      - TESTS_LIST=reset_values,registers,disabled,no_prescaler,prescaler,duty,period_0,update_duty,update_period,update_prescaler,disable_enable,frequency,servo,async_reset
+      - TESTS_LIST=registers
+      - STATIC_PRESCALER_RATIO=1
+      - USER_DEFINE_PRESCALER=false
+      - PRESCALER_RATIO=00000010
+
+  #---------------------------------------
+  sim_pwm_fixed_prescaler_disabled:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - pwm_o low while the PWM is disabled
+    parameters      :
+      - TESTS_LIST=disabled
+      - STATIC_PRESCALER_RATIO=1
+      - USER_DEFINE_PRESCALER=false
+      - PRESCALER_RATIO=00000010
+
+  #---------------------------------------
+  sim_pwm_fixed_prescaler_no_prescaler:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - start latency and timing, prescaler written 0
+    parameters      :
+      - TESTS_LIST=no_prescaler
+      - STATIC_PRESCALER_RATIO=1
+      - USER_DEFINE_PRESCALER=false
+      - PRESCALER_RATIO=00000010
+
+  #---------------------------------------
+  sim_pwm_fixed_prescaler_prescaler:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - start latency and timing, prescaler written 4
+    parameters      :
+      - TESTS_LIST=prescaler
+      - STATIC_PRESCALER_RATIO=1
+      - USER_DEFINE_PRESCALER=false
+      - PRESCALER_RATIO=00000010
+
+  #---------------------------------------
+  sim_pwm_fixed_prescaler_duty:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - duty 0, 1, period, period+1 and 255
+    parameters      :
+      - TESTS_LIST=duty
+      - STATIC_PRESCALER_RATIO=1
+      - USER_DEFINE_PRESCALER=false
+      - PRESCALER_RATIO=00000010
+
+  #---------------------------------------
+  sim_pwm_fixed_prescaler_period_0:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - PWM period of one tick
+    parameters      :
+      - TESTS_LIST=period_0
+      - STATIC_PRESCALER_RATIO=1
+      - USER_DEFINE_PRESCALER=false
+      - PRESCALER_RATIO=00000010
+
+  #---------------------------------------
+  sim_pwm_fixed_prescaler_update_duty:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - duty changed during a period, taken into account at the next one
+    parameters      :
+      - TESTS_LIST=update_duty
+      - STATIC_PRESCALER_RATIO=1
+      - USER_DEFINE_PRESCALER=false
+      - PRESCALER_RATIO=00000010
+
+  #---------------------------------------
+  sim_pwm_fixed_prescaler_update_period:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - period changed during a period (increased, decreased below the counter)
+    parameters      :
+      - TESTS_LIST=update_period
+      - STATIC_PRESCALER_RATIO=1
+      - USER_DEFINE_PRESCALER=false
+      - PRESCALER_RATIO=00000010
+
+  #---------------------------------------
+  sim_pwm_fixed_prescaler_disable_enable:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - disable during the high and the low phase then enable
+    parameters      :
+      - TESTS_LIST=disable_enable
+      - STATIC_PRESCALER_RATIO=1
+      - USER_DEFINE_PRESCALER=false
+      - PRESCALER_RATIO=00000010
+
+  #---------------------------------------
+  sim_pwm_fixed_prescaler_frequency:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - reset values of prescaler and period, duty 128
+    parameters      :
+      - TESTS_LIST=frequency
+      - STATIC_PRESCALER_RATIO=1
+      - USER_DEFINE_PRESCALER=false
+      - PRESCALER_RATIO=00000010
+
+  #---------------------------------------
+  sim_pwm_fixed_prescaler_servo:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - prescaler 249, period 199, duty 15 (servo pulse)
+    parameters      :
+      - TESTS_LIST=servo
+      - STATIC_PRESCALER_RATIO=1
+      - USER_DEFINE_PRESCALER=false
+      - PRESCALER_RATIO=00000010
+
+  #---------------------------------------
+  sim_pwm_fixed_prescaler_async_reset:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - asynchronous reset while running
+    parameters      :
+      - TESTS_LIST=async_reset
+      - STATIC_PRESCALER_RATIO=1
+      - USER_DEFINE_PRESCALER=false
+      - PRESCALER_RATIO=00000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_reset_values:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - reset values of the registers and of pwm_o
+    parameters      :
+      - TESTS_LIST=reset_values
+      - STATIC_PRESCALER_RATIO=20
+      - USER_DEFINE_PRESCALER=true
+      - PRESCALER_RATIO=11000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_registers:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - read and write of the registers
+    parameters      :
+      - TESTS_LIST=registers
+      - STATIC_PRESCALER_RATIO=20
+      - USER_DEFINE_PRESCALER=true
+      - PRESCALER_RATIO=11000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_disabled:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - pwm_o low while the PWM is disabled
+    parameters      :
+      - TESTS_LIST=disabled
+      - STATIC_PRESCALER_RATIO=20
+      - USER_DEFINE_PRESCALER=true
+      - PRESCALER_RATIO=11000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_no_prescaler:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - start latency and timing, prescaler written 0
+    parameters      :
+      - TESTS_LIST=no_prescaler
+      - STATIC_PRESCALER_RATIO=20
+      - USER_DEFINE_PRESCALER=true
+      - PRESCALER_RATIO=11000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_prescaler:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - start latency and timing, prescaler written 4
+    parameters      :
+      - TESTS_LIST=prescaler
+      - STATIC_PRESCALER_RATIO=20
+      - USER_DEFINE_PRESCALER=true
+      - PRESCALER_RATIO=11000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_duty:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - duty 0, 1, period, period+1 and 255
+    parameters      :
+      - TESTS_LIST=duty
+      - STATIC_PRESCALER_RATIO=20
+      - USER_DEFINE_PRESCALER=true
+      - PRESCALER_RATIO=11000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_period_0:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - PWM period of one tick
+    parameters      :
+      - TESTS_LIST=period_0
+      - STATIC_PRESCALER_RATIO=20
+      - USER_DEFINE_PRESCALER=true
+      - PRESCALER_RATIO=11000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_update_duty:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - duty changed during a period, taken into account at the next one
+    parameters      :
+      - TESTS_LIST=update_duty
+      - STATIC_PRESCALER_RATIO=20
+      - USER_DEFINE_PRESCALER=true
+      - PRESCALER_RATIO=11000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_update_period:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - period changed during a period (increased, decreased below the counter)
+    parameters      :
+      - TESTS_LIST=update_period
+      - STATIC_PRESCALER_RATIO=20
+      - USER_DEFINE_PRESCALER=true
+      - PRESCALER_RATIO=11000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_update_prescaler:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - prescaler changed during a period, taken into account at the next one
+    parameters      :
+      - TESTS_LIST=update_prescaler
+      - STATIC_PRESCALER_RATIO=20
+      - USER_DEFINE_PRESCALER=true
+      - PRESCALER_RATIO=11000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_disable_enable:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - disable during the high and the low phase then enable
+    parameters      :
+      - TESTS_LIST=disable_enable
+      - STATIC_PRESCALER_RATIO=20
+      - USER_DEFINE_PRESCALER=true
+      - PRESCALER_RATIO=11000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_frequency:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - reset values of prescaler and period, duty 128
+    parameters      :
+      - TESTS_LIST=frequency
+      - STATIC_PRESCALER_RATIO=20
+      - USER_DEFINE_PRESCALER=true
+      - PRESCALER_RATIO=11000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_servo:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - prescaler 249, period 199, duty 15 (servo pulse)
+    parameters      :
+      - TESTS_LIST=servo
+      - STATIC_PRESCALER_RATIO=20
+      - USER_DEFINE_PRESCALER=true
+      - PRESCALER_RATIO=11000010
+
+  #---------------------------------------
+  sim_pwm_static_prescaler_async_reset:
+  #---------------------------------------
+    << : *sim_pwm
+    description     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - asynchronous reset while running
+    parameters      :
+      - TESTS_LIST=async_reset
       - STATIC_PRESCALER_RATIO=20
       - USER_DEFINE_PRESCALER=true
       - PRESCALER_RATIO=11000010

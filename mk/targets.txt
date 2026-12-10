@@ -1,31 +1,56 @@
-default                          : Default Target
-lint_ghdl                        : Lint with GHDL (-Wall analysis and elaboration of sbi_PWM_wrapper)
-lint_ghdl_synth_default          : Synthesis check of sbi_PWM_wrapper, default generics (also the generics of sim_pwm)
-lint_ghdl_synth_fixed_prescaler  : Synthesis check of sbi_PWM_wrapper, fixed prescaler (generics of sim_pwm_fixed_prescaler)
-lint_ghdl_synth_static_prescaler : Synthesis check of sbi_PWM_wrapper, static prescaler (generics of sim_pwm_static_prescaler)
-sim_pwm                          : Simulation of sbi_PWM (UVVM) - build only (scenarios of TESTS_LIST)
-sim_pwm_async_reset              : Simulation of sbi_PWM (UVVM) - asynchronous reset while running
-sim_pwm_core                     : Simulation of pwm_core alone (UVVM), 4-bit prescaler, 12-bit counter - build only (scenarios of TESTS_LIST)
-sim_pwm_core_always_high         : Simulation of pwm_core alone (UVVM), 4-bit prescaler, 12-bit counter - duty greater than period
-sim_pwm_core_full_period         : Simulation of pwm_core alone (UVVM), 4-bit prescaler, 12-bit counter - maximum period (4096 ticks)
-sim_pwm_core_prescaler           : Simulation of pwm_core alone (UVVM), 4-bit prescaler, 12-bit counter - maximum prescaler ratio, period 1000 ticks
-sim_pwm_core_update_duty         : Simulation of pwm_core alone (UVVM), 4-bit prescaler, 12-bit counter - maximum duty written while running
-sim_pwm_disable_enable           : Simulation of sbi_PWM (UVVM) - disable during the high and the low phase then enable
-sim_pwm_disabled                 : Simulation of sbi_PWM (UVVM) - pwm_o low while the PWM is disabled
-sim_pwm_duty                     : Simulation of sbi_PWM (UVVM) - duty 0, 1, period, period+1 and 255
-sim_pwm_fixed_prescaler          : Simulation of sbi_PWM (UVVM) - fixed prescaler 2 (no prescaler register), every scenario but update_prescaler
-sim_pwm_frequency                : Simulation of sbi_PWM (UVVM) - reset values of prescaler and period (1 kHz with a 50 MHz clock)
-sim_pwm_no_prescaler             : Simulation of sbi_PWM (UVVM) - start latency and timing with prescaler 0
-sim_pwm_period_0                 : Simulation of sbi_PWM (UVVM) - PWM period of one tick
-sim_pwm_prescaler                : Simulation of sbi_PWM (UVVM) - start latency and timing with prescaler 4
-sim_pwm_registers                : Simulation of sbi_PWM (UVVM) - read and write of the registers
-sim_pwm_reset_values             : Simulation of sbi_PWM (UVVM) - reset values of the registers and of pwm_o
-sim_pwm_servo                    : Simulation of sbi_PWM (UVVM) - prescaler 249, period 199, duty 15 (servo pulse)
-sim_pwm_static_prescaler         : Simulation of sbi_PWM (UVVM) - static prescaler 20 (servo 50 Hz), every scenario
-sim_pwm_update_duty              : Simulation of sbi_PWM (UVVM) - duty changed during a period, taken into account at the next one
-sim_pwm_update_period            : Simulation of sbi_PWM (UVVM) - period changed during a period (increased, decreased below the counter)
-sim_pwm_update_prescaler         : Simulation of sbi_PWM (UVVM) - prescaler changed during a period, taken into account at the next one
-syn_default                      : Synthesis (Artix-7, sky130) of sbi_PWM_wrapper, default generics (also the generics of sim_pwm)
-syn_fixed_prescaler              : Synthesis (Artix-7, sky130) of sbi_PWM_wrapper, fixed prescaler (generics of sim_pwm_fixed_prescaler)
-syn_static_prescaler             : Synthesis (Artix-7, sky130) of sbi_PWM_wrapper, static prescaler (generics of sim_pwm_static_prescaler)
+default                                   : Default Target
+lint_ghdl                                 : Lint with GHDL (-Wall analysis and elaboration of sbi_PWM_wrapper)
+lint_ghdl_synth_default                   : Synthesis check of sbi_PWM_wrapper, default generics (also the generics of sim_pwm)
+lint_ghdl_synth_fixed_prescaler           : Synthesis check of sbi_PWM_wrapper, fixed prescaler (generics of the sim_pwm_fixed_prescaler_* targets)
+lint_ghdl_synth_static_prescaler          : Synthesis check of sbi_PWM_wrapper, static prescaler (generics of the sim_pwm_static_prescaler_* targets)
+sim_pwm                                   : Simulation of sbi_PWM (UVVM) - build only (scenarios of TESTS_LIST)
+sim_pwm_async_reset                       : Simulation of sbi_PWM (UVVM) - asynchronous reset while running
+sim_pwm_core                              : Simulation of pwm_core alone (UVVM), 4-bit prescaler, 12-bit counter - build only (scenarios of TESTS_LIST)
+sim_pwm_core_always_high                  : Simulation of pwm_core alone (UVVM), 4-bit prescaler, 12-bit counter - duty greater than period
+sim_pwm_core_full_period                  : Simulation of pwm_core alone (UVVM), 4-bit prescaler, 12-bit counter - maximum period (4096 ticks)
+sim_pwm_core_prescaler                    : Simulation of pwm_core alone (UVVM), 4-bit prescaler, 12-bit counter - maximum prescaler ratio, period 1000 ticks
+sim_pwm_core_update_duty                  : Simulation of pwm_core alone (UVVM), 4-bit prescaler, 12-bit counter - maximum duty written while running
+sim_pwm_disable_enable                    : Simulation of sbi_PWM (UVVM) - disable during the high and the low phase then enable
+sim_pwm_disabled                          : Simulation of sbi_PWM (UVVM) - pwm_o low while the PWM is disabled
+sim_pwm_duty                              : Simulation of sbi_PWM (UVVM) - duty 0, 1, period, period+1 and 255
+sim_pwm_fixed_prescaler_async_reset       : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - asynchronous reset while running
+sim_pwm_fixed_prescaler_disable_enable    : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - disable during the high and the low phase then enable
+sim_pwm_fixed_prescaler_disabled          : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - pwm_o low while the PWM is disabled
+sim_pwm_fixed_prescaler_duty              : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - duty 0, 1, period, period+1 and 255
+sim_pwm_fixed_prescaler_frequency         : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - reset values of prescaler and period, duty 128
+sim_pwm_fixed_prescaler_no_prescaler      : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - start latency and timing, prescaler written 0
+sim_pwm_fixed_prescaler_period_0          : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - PWM period of one tick
+sim_pwm_fixed_prescaler_prescaler         : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - start latency and timing, prescaler written 4
+sim_pwm_fixed_prescaler_registers         : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - read and write of the registers
+sim_pwm_fixed_prescaler_reset_values      : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - reset values of the registers and of pwm_o
+sim_pwm_fixed_prescaler_servo             : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - prescaler 249, period 199, duty 15 (servo pulse)
+sim_pwm_fixed_prescaler_update_duty       : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - duty changed during a period, taken into account at the next one
+sim_pwm_fixed_prescaler_update_period     : Simulation of sbi_PWM (UVVM), fixed prescaler 2 (no prescaler register) - period changed during a period (increased, decreased below the counter)
+sim_pwm_frequency                         : Simulation of sbi_PWM (UVVM) - reset values of prescaler and period (1 kHz with a 50 MHz clock)
+sim_pwm_no_prescaler                      : Simulation of sbi_PWM (UVVM) - start latency and timing with prescaler 0
+sim_pwm_period_0                          : Simulation of sbi_PWM (UVVM) - PWM period of one tick
+sim_pwm_prescaler                         : Simulation of sbi_PWM (UVVM) - start latency and timing with prescaler 4
+sim_pwm_registers                         : Simulation of sbi_PWM (UVVM) - read and write of the registers
+sim_pwm_reset_values                      : Simulation of sbi_PWM (UVVM) - reset values of the registers and of pwm_o
+sim_pwm_servo                             : Simulation of sbi_PWM (UVVM) - prescaler 249, period 199, duty 15 (servo pulse)
+sim_pwm_static_prescaler_async_reset      : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - asynchronous reset while running
+sim_pwm_static_prescaler_disable_enable   : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - disable during the high and the low phase then enable
+sim_pwm_static_prescaler_disabled         : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - pwm_o low while the PWM is disabled
+sim_pwm_static_prescaler_duty             : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - duty 0, 1, period, period+1 and 255
+sim_pwm_static_prescaler_frequency        : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - reset values of prescaler and period, duty 128
+sim_pwm_static_prescaler_no_prescaler     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - start latency and timing, prescaler written 0
+sim_pwm_static_prescaler_period_0         : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - PWM period of one tick
+sim_pwm_static_prescaler_prescaler        : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - start latency and timing, prescaler written 4
+sim_pwm_static_prescaler_registers        : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - read and write of the registers
+sim_pwm_static_prescaler_reset_values     : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - reset values of the registers and of pwm_o
+sim_pwm_static_prescaler_servo            : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - prescaler 249, period 199, duty 15 (servo pulse)
+sim_pwm_static_prescaler_update_duty      : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - duty changed during a period, taken into account at the next one
+sim_pwm_static_prescaler_update_period    : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - period changed during a period (increased, decreased below the counter)
+sim_pwm_static_prescaler_update_prescaler : Simulation of sbi_PWM (UVVM), static prescaler 20 (servo 50 Hz) - prescaler changed during a period, taken into account at the next one
+sim_pwm_update_duty                       : Simulation of sbi_PWM (UVVM) - duty changed during a period, taken into account at the next one
+sim_pwm_update_period                     : Simulation of sbi_PWM (UVVM) - period changed during a period (increased, decreased below the counter)
+sim_pwm_update_prescaler                  : Simulation of sbi_PWM (UVVM) - prescaler changed during a period, taken into account at the next one
+syn_default                               : Synthesis (Artix-7, sky130) of sbi_PWM_wrapper, default generics (also the generics of sim_pwm)
+syn_fixed_prescaler                       : Synthesis (Artix-7, sky130) of sbi_PWM_wrapper, fixed prescaler (generics of the sim_pwm_fixed_prescaler_* targets)
+syn_static_prescaler                      : Synthesis (Artix-7, sky130) of sbi_PWM_wrapper, static prescaler (generics of the sim_pwm_static_prescaler_* targets)
 
