@@ -380,13 +380,13 @@ To run a list of scenarios, build the testbench once, then run the list without 
 
 ```bash
 make sim_pwm                     # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_pwm asylum:component:PWM:1.0.0 --TESTS_LIST=duty,update_duty,duty
+fusesoc --cores-root . run --build-root build --no-export --run --target sim_pwm asylum:component:PWM:1.0.1 --TESTS_LIST=duty,update_duty,duty
 ```
 
 or in the build directory of the target. `EXTRA_OPTIONS` replaces every generic set by the target: repeat the generics of the configuration, else their default values apply:
 
 ```bash
-cd build/asylum_component_PWM_1.0.0/sim_pwm-ghdl
+cd build/asylum_component_PWM_1.0.1/sim_pwm-ghdl
 make run EXTRA_OPTIONS="-gTESTS_LIST=duty,servo -gSTATIC_PRESCALER_RATIO=20"
 ```
 

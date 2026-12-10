@@ -14,9 +14,10 @@ CAPI=2:
 # Revisions  :
 # Date        Version  Author   Description
 # 2026-10-22  1.0.0    mrosiere First Release
+# 2026-12-10  1.0.1    mrosiere One target per scenario in every configuration
 #-----------------------------------------------------------------------------
 
-name        : asylum:component:PWM:1.0.0
+name        : asylum:component:PWM:1.0.1
 description : PWM Module
 
 #=========================================
