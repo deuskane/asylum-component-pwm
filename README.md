@@ -306,7 +306,15 @@ The helpers of both testbenches (register accesses, configuration, measurement o
 
 The scenarios are chosen at run time with the generic `TESTS_LIST`: names separated by `,` without space (`duty,update_duty,duty`), a name may be repeated. The sequencer first checks every name (an unknown name is a `TB_ERROR` before any scenario runs), then for each scenario drives a reset pulse with the bus inactive, logs `TEST <i>/<N> : <name>` and runs it: each scenario starts from reset and configures the DUT itself. The empty list (default) only compiles and elaborates the testbench. The list is parsed and its names checked with `list_length` / `list_item` / `list_contains` of `asylum.string_pkg` (`asylum:utils:pkg` >= 1.10.0).
 
-`tb_PWM` (checks counted as the `=> OK` lines of the log, reference configuration: default generics):
+`tb_PWM` runs in three configurations of the DUT, each scenario of each configuration is its own target `sim_<config>_<name>`:
+
+| Configuration | Generics | Scenarios | Targets |
+|---------------|----------|-----------|---------|
+| reference | default: `STATIC_PRESCALER_RATIO = 1`, `USER_DEFINE_PRESCALER = true`, `PRESCALER_RATIO = x"C2"` | all 14 (279 checks) | `sim_pwm_<name>` |
+| fixed prescaler | `USER_DEFINE_PRESCALER = false`, `PRESCALER_RATIO = x"02"` | all but `update_prescaler` (256 checks) | `sim_pwm_fixed_prescaler_<name>` |
+| static prescaler | `STATIC_PRESCALER_RATIO = 20` | all 14 (279 checks) | `sim_pwm_static_prescaler_<name>` |
+
+Scenarios of `tb_PWM` (checks counted as the `=> OK` lines of the log, the same in the three configurations):
 
 | Name | Checks | Description |
 |------|--------|-------------|
@@ -341,15 +349,15 @@ The scenarios are chosen at run time with the generic `TESTS_LIST`: names separa
 | `default` | `sbi_PWM` | HDL fileset + generation of the register bank (not a simulation) |
 | `sim_pwm` | `tb_PWM` | Reference configuration of `tb_PWM` (default generics): build and elaboration only (`TESTS_LIST` empty), base of the scenario targets and of the list runs |
 | `sim_pwm_<name>` | `tb_PWM` | One target per scenario: `sim_pwm_reset_values`, `_registers`, `_disabled`, `_no_prescaler`, `_prescaler`, `_duty`, `_period_0`, `_update_duty`, `_update_period`, `_update_prescaler`, `_disable_enable`, `_frequency`, `_servo`, `_async_reset` (279 checks in all) |
-| `sim_pwm_fixed_prescaler` | `tb_PWM` | `USER_DEFINE_PRESCALER = false`, `PRESCALER_RATIO = x"02"`: every scenario but `update_prescaler` (256 checks) |
-| `sim_pwm_static_prescaler` | `tb_PWM` | `STATIC_PRESCALER_RATIO = 20`: every scenario (279 checks) |
+| `sim_pwm_fixed_prescaler_<name>` | `tb_PWM` | `USER_DEFINE_PRESCALER = false`, `PRESCALER_RATIO = x"02"`: one target per scenario, every scenario but `update_prescaler` (256 checks in all) |
+| `sim_pwm_static_prescaler_<name>` | `tb_PWM` | `STATIC_PRESCALER_RATIO = 20`: one target per scenario, every scenario (279 checks in all) |
 | `sim_pwm_core` | `tb_pwm_core` | `pwm_core` with a 4-bit prescaler and a 12-bit counter: build and elaboration only |
 | `sim_pwm_core_<name>` | `tb_pwm_core` | One target per scenario: `sim_pwm_core_prescaler`, `_full_period`, `_update_duty`, `_always_high` (54 checks in all) |
 | `lint_ghdl` | `asylum.sbi_PWM_wrapper` | GHDL `-Wall` analysis and elaboration of [syn/sbi_PWM_wrapper.vhd](syn/sbi_PWM_wrapper.vhd) (`sbi_PWM` with flat SBI ports) |
 | `lint_ghdl_synth_<config>` | `asylum.sbi_PWM_wrapper` | `ghdl --synth` check (no latch, synthesizable): `default`, `fixed_prescaler`, `static_prescaler` (the configurations of the `sim_pwm*` targets) |
 | `syn_<config>` | `asylum.sbi_PWM_wrapper` | Synthesis with Yosys, Artix-7 and sky130 (see [Resources](#resources)), same configurations as `lint_ghdl_synth_*`: `syn_default`, `syn_fixed_prescaler`, `syn_static_prescaler` |
 
-The reference configuration of a testbench has a build-only base target and one target per scenario: one CI job per scenario, a failure is isolated. Every other configuration has one target that runs its whole list: the `TEST <i>/<N>` header names a failing scenario. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats the generics of its configuration.
+Every configuration has one target per scenario: one CI job per scenario, each one starts from reset, a failure is isolated and does not hide the other scenarios. The reference configuration of a testbench also has a build-only base target. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats the generics of its configuration.
 
 Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-component-pwm/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`.
 
@@ -360,7 +368,8 @@ From a clone of [asylum-project](https://github.com/deuskane/asylum-project) (GH
 ```bash
 make help                        # variables, rules and targets
 make sim_pwm_update_duty         # one scenario, log in log/
-make sim_pwm_static_prescaler    # every scenario of a configuration
+make sim_pwm_static_prescaler_servo   # one scenario of another configuration
+make TARGETS_FILTER=^sim_pwm_static_prescaler_ nonreg_sim   # every scenario of a configuration
 make nonreg_sim                  # every sim_* target
 make nonreg_lint                 # every lint_* target
 make nonreg_syn                  # every syn_* target (Yosys, figures of Resources)
@@ -381,7 +390,7 @@ cd build/asylum_component_PWM_1.0.0/sim_pwm-ghdl
 make run EXTRA_OPTIONS="-gTESTS_LIST=duty,servo -gSTATIC_PRESCALER_RATIO=20"
 ```
 
-To add a scenario: a `tb_PWM_<name>_pkg` package with a `run` procedure in the `sim_pwm` fileset, its name in `C_TESTS` and its case in `run_test` of [tb_PWM_tests_pkg](sim/pwm/tb_PWM_tests_pkg.vhd), a `sim_pwm_<name>` target and the name in the `TESTS_LIST` of the other configurations in [PWM.core](PWM.core), then `make mk/targets.txt` and `make ci_generate`.
+To add a scenario: a `tb_PWM_<name>_pkg` package with a `run` procedure in the `sim_pwm` fileset, its name in `C_TESTS` and its case in `run_test` of [tb_PWM_tests_pkg](sim/pwm/tb_PWM_tests_pkg.vhd), the targets `sim_pwm_<name>`, `sim_pwm_fixed_prescaler_<name>` and `sim_pwm_static_prescaler_<name>` in [PWM.core](PWM.core), then `make mk/targets.txt` and `make ci_generate`.
 
 Outside the CI, GHDL writes a waveform `dut.fst`.
 
