@@ -7,20 +7,10 @@ on:
     branches: [ main, develop ]
 jobs:
 #<GENERATE_BEGIN>
-  sim_pwm:
-    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
-    with:
-      name: sim_pwm
-
   sim_pwm_async_reset:
     uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
     with:
       name: sim_pwm_async_reset
-
-  sim_pwm_core:
-    uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
-    with:
-      name: sim_pwm_core
 
   sim_pwm_core_always_high:
     uses: deuskane/asylum-ci/.github/workflows/vhdl-ci.yml@main
@@ -278,7 +268,7 @@ jobs:
       name: syn_static_prescaler
 
   badges:
-    needs: [sim_pwm, sim_pwm_async_reset, sim_pwm_core, sim_pwm_core_always_high, sim_pwm_core_full_period, sim_pwm_core_prescaler, sim_pwm_core_update_duty, sim_pwm_disable_enable, sim_pwm_disabled, sim_pwm_duty, sim_pwm_fixed_prescaler_async_reset, sim_pwm_fixed_prescaler_disable_enable, sim_pwm_fixed_prescaler_disabled, sim_pwm_fixed_prescaler_duty, sim_pwm_fixed_prescaler_frequency, sim_pwm_fixed_prescaler_no_prescaler, sim_pwm_fixed_prescaler_period_0, sim_pwm_fixed_prescaler_prescaler, sim_pwm_fixed_prescaler_registers, sim_pwm_fixed_prescaler_reset_values, sim_pwm_fixed_prescaler_servo, sim_pwm_fixed_prescaler_update_duty, sim_pwm_fixed_prescaler_update_period, sim_pwm_frequency, sim_pwm_no_prescaler, sim_pwm_period_0, sim_pwm_prescaler, sim_pwm_registers, sim_pwm_reset_values, sim_pwm_servo, sim_pwm_static_prescaler_async_reset, sim_pwm_static_prescaler_disable_enable, sim_pwm_static_prescaler_disabled, sim_pwm_static_prescaler_duty, sim_pwm_static_prescaler_frequency, sim_pwm_static_prescaler_no_prescaler, sim_pwm_static_prescaler_period_0, sim_pwm_static_prescaler_prescaler, sim_pwm_static_prescaler_registers, sim_pwm_static_prescaler_reset_values, sim_pwm_static_prescaler_servo, sim_pwm_static_prescaler_update_duty, sim_pwm_static_prescaler_update_period, sim_pwm_static_prescaler_update_prescaler, sim_pwm_update_duty, sim_pwm_update_period, sim_pwm_update_prescaler, lint_ghdl, lint_ghdl_synth_default, lint_ghdl_synth_fixed_prescaler, lint_ghdl_synth_static_prescaler, syn_default, syn_fixed_prescaler, syn_static_prescaler]
+    needs: [sim_pwm_async_reset, sim_pwm_core_always_high, sim_pwm_core_full_period, sim_pwm_core_prescaler, sim_pwm_core_update_duty, sim_pwm_disable_enable, sim_pwm_disabled, sim_pwm_duty, sim_pwm_fixed_prescaler_async_reset, sim_pwm_fixed_prescaler_disable_enable, sim_pwm_fixed_prescaler_disabled, sim_pwm_fixed_prescaler_duty, sim_pwm_fixed_prescaler_frequency, sim_pwm_fixed_prescaler_no_prescaler, sim_pwm_fixed_prescaler_period_0, sim_pwm_fixed_prescaler_prescaler, sim_pwm_fixed_prescaler_registers, sim_pwm_fixed_prescaler_reset_values, sim_pwm_fixed_prescaler_servo, sim_pwm_fixed_prescaler_update_duty, sim_pwm_fixed_prescaler_update_period, sim_pwm_frequency, sim_pwm_no_prescaler, sim_pwm_period_0, sim_pwm_prescaler, sim_pwm_registers, sim_pwm_reset_values, sim_pwm_servo, sim_pwm_static_prescaler_async_reset, sim_pwm_static_prescaler_disable_enable, sim_pwm_static_prescaler_disabled, sim_pwm_static_prescaler_duty, sim_pwm_static_prescaler_frequency, sim_pwm_static_prescaler_no_prescaler, sim_pwm_static_prescaler_period_0, sim_pwm_static_prescaler_prescaler, sim_pwm_static_prescaler_registers, sim_pwm_static_prescaler_reset_values, sim_pwm_static_prescaler_servo, sim_pwm_static_prescaler_update_duty, sim_pwm_static_prescaler_update_period, sim_pwm_static_prescaler_update_prescaler, sim_pwm_update_duty, sim_pwm_update_period, sim_pwm_update_prescaler, lint_ghdl, lint_ghdl_synth_default, lint_ghdl_synth_fixed_prescaler, lint_ghdl_synth_static_prescaler, syn_default, syn_fixed_prescaler, syn_static_prescaler]
     if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
