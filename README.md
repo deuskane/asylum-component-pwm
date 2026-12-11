@@ -347,19 +347,19 @@ Scenarios of `tb_PWM` (checks counted as the `=> OK` lines of the log, the same 
 | Target | Toplevel | Description |
 |--------|----------|-------------|
 | `default` | `sbi_PWM` | HDL fileset + generation of the register bank (not a simulation) |
-| `sim_pwm` | `tb_PWM` | Reference configuration of `tb_PWM` (default generics): build and elaboration only (`TESTS_LIST` empty), base of the scenario targets and of the list runs |
+| `_sim_pwm` | `tb_PWM` | Reference configuration of `tb_PWM` (default generics): build and elaboration only (`TESTS_LIST` empty, no check), base of the scenario targets and of the list runs |
 | `sim_pwm_<name>` | `tb_PWM` | One target per scenario: `sim_pwm_reset_values`, `_registers`, `_disabled`, `_no_prescaler`, `_prescaler`, `_duty`, `_period_0`, `_update_duty`, `_update_period`, `_update_prescaler`, `_disable_enable`, `_frequency`, `_servo`, `_async_reset` (279 checks in all) |
 | `sim_pwm_fixed_prescaler_<name>` | `tb_PWM` | `USER_DEFINE_PRESCALER = false`, `PRESCALER_RATIO = x"02"`: one target per scenario, every scenario but `update_prescaler` (256 checks in all) |
 | `sim_pwm_static_prescaler_<name>` | `tb_PWM` | `STATIC_PRESCALER_RATIO = 20`: one target per scenario, every scenario (279 checks in all) |
-| `sim_pwm_core` | `tb_pwm_core` | `pwm_core` with a 4-bit prescaler and a 12-bit counter: build and elaboration only |
+| `_sim_pwm_core` | `tb_pwm_core` | `pwm_core` with a 4-bit prescaler and a 12-bit counter: build and elaboration only (`TESTS_LIST` empty, no check) |
 | `sim_pwm_core_<name>` | `tb_pwm_core` | One target per scenario: `sim_pwm_core_prescaler`, `_full_period`, `_update_duty`, `_always_high` (54 checks in all) |
 | `lint_ghdl` | `asylum.sbi_PWM_wrapper` | GHDL `-Wall` analysis and elaboration of [syn/sbi_PWM_wrapper.vhd](syn/sbi_PWM_wrapper.vhd) (`sbi_PWM` with flat SBI ports) |
 | `lint_ghdl_synth_<config>` | `asylum.sbi_PWM_wrapper` | `ghdl --synth` check (no latch, synthesizable): `default`, `fixed_prescaler`, `static_prescaler` (the configurations of the `sim_pwm*` targets) |
 | `syn_<config>` | `asylum.sbi_PWM_wrapper` | Synthesis with Yosys, Artix-7 and sky130 (see [Resources](#resources)), same configurations as `lint_ghdl_synth_*`: `syn_default`, `syn_fixed_prescaler`, `syn_static_prescaler` |
 
-Every configuration has one target per scenario: one CI job per scenario, each one starts from reset, a failure is isolated and does not hide the other scenarios. The reference configuration of a testbench also has a build-only base target. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats the generics of its configuration.
+Every configuration has one target per scenario: one CI job per scenario, each one starts from reset, a failure is isolated and does not hide the other scenarios. The reference configuration of a testbench also has a build-only base target (`_sim_pwm`, `_sim_pwm_core`). FuseSoC replaces the `parameters` list of an inherited target, so each target repeats the generics of its configuration.
 
-Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-component-pwm/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`.
+Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-component-pwm/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`. Build-only targets start with `_`: they are not in the CI nor in `make nonreg_sim`, run them with `make _sim_<name>`.
 
 ### How to Run
 
@@ -379,14 +379,14 @@ make TARGETS_FILTER=^sim_pwm_core nonreg_sim
 To run a list of scenarios, build the testbench once, then run the list without recompiling, either with FuseSoC (same `--build-root` and `--no-export` as the Makefile, so that the build of the target is reused; any generic of the target can be overridden after the VLNV):
 
 ```bash
-make sim_pwm                     # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_pwm asylum:component:PWM:1.0.1 --TESTS_LIST=duty,update_duty,duty
+make _sim_pwm                    # build and elaboration (TESTS_LIST empty)
+fusesoc --cores-root . run --build-root build --no-export --run --target _sim_pwm asylum:component:PWM:1.0.1 --TESTS_LIST=duty,update_duty,duty
 ```
 
 or in the build directory of the target. `EXTRA_OPTIONS` replaces every generic set by the target: repeat the generics of the configuration, else their default values apply:
 
 ```bash
-cd build/asylum_component_PWM_1.0.1/sim_pwm-ghdl
+cd build/asylum_component_PWM_1.0.1/_sim_pwm-ghdl
 make run EXTRA_OPTIONS="-gTESTS_LIST=duty,servo -gSTATIC_PRESCALER_RATIO=20"
 ```
 
